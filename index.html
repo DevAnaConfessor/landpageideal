@@ -866,6 +866,67 @@ footer {
     }
 }
 
+
+
+/* DESTAQUES DA SEMANA - CARROSSEL AUTOMÁTICO */
+#destaques-semana {
+    padding: 24px 2%;
+    background: #ffffff;
+}
+
+.carrossel-destaques {
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #f5f5f5;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+}
+
+.faixa-destaques {
+    display: flex;
+    width: 100%;
+    transition: transform 0.7s ease-in-out;
+    will-change: transform;
+}
+
+.slide-destaque {
+    flex: 0 0 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.slide-destaque img {
+    display: block;
+    width: 100%;
+    height: clamp(340px, 43vw, 640px);
+    object-fit: cover;
+    object-position: center;
+}
+
+@media (max-width: 600px) {
+    #destaques-semana {
+        padding: 14px 2%;
+    }
+
+    .carrossel-destaques {
+        border-radius: 10px;
+    }
+
+    .slide-destaque img {
+        height: clamp(270px, 88vw, 440px);
+        object-fit: cover;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faixa-destaques {
+        transition: none;
+    }
+}
+
 </style>
 </head>
 
@@ -944,6 +1005,27 @@ footer {
 
     </div>
 
+</section>
+
+
+<!-- DESTAQUES DA SEMANA -->
+<section id="destaques-semana" aria-label="Imagens em destaque da semana">
+    <div class="carrossel-destaques">
+        <div class="faixa-destaques" id="faixaDestaques">
+
+            <div class="slide-destaque">
+                <img src="imagens/destaquesdasemana/destaque1.png" alt="Destaque da semana 1">
+            </div>
+
+            <div class="slide-destaque">
+                <img src="imagens/destaquesdasemana/destaque2.png" alt="Destaque da semana 2">
+            </div>
+
+            <div class="slide-destaque">
+                <img src="imagens/destaquesdasemana/destaque3.png" alt="Destaque da semana 3">
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- CAMPEÕES DE VENDAS -->
@@ -2657,6 +2739,84 @@ footer {
     </div>
 
 </footer>
+
+
+<script>
+/* Carrossel automático dos destaques da semana */
+(() => {
+    const faixa = document.getElementById("faixaDestaques");
+    if (!faixa) return;
+
+    const slides = Array.from(faixa.querySelectorAll(".slide-destaque"));
+    if (slides.length <= 1) return;
+
+    // Duplica o primeiro slide para criar uma transição contínua no final.
+    const primeiroClone = slides[0].cloneNode(true);
+    primeiroClone.setAttribute("aria-hidden", "true");
+    faixa.appendChild(primeiroClone);
+
+    let indiceAtual = 0;
+    let intervalo;
+    let pausado = false;
+    const tempoEntreSlides = 4500;
+    const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function avancarSlide() {
+        if (pausado || movimentoReduzido) return;
+
+        indiceAtual++;
+        faixa.style.transition = "transform 0.7s ease-in-out";
+        faixa.style.transform = `translateX(-${indiceAtual * 100}%)`;
+
+        if (indiceAtual === slides.length) {
+            window.setTimeout(() => {
+                faixa.style.transition = "none";
+                indiceAtual = 0;
+                faixa.style.transform = "translateX(0)";
+            }, 720);
+        }
+    }
+
+    function iniciarCarrossel() {
+        if (movimentoReduzido || intervalo) return;
+        intervalo = window.setInterval(avancarSlide, tempoEntreSlides);
+    }
+
+    function pararCarrossel() {
+        window.clearInterval(intervalo);
+        intervalo = null;
+    }
+
+    const area = faixa.parentElement;
+    area.addEventListener("mouseenter", () => {
+        pausado = true;
+    });
+    area.addEventListener("mouseleave", () => {
+        pausado = false;
+    });
+    area.addEventListener("focusin", () => {
+        pausado = true;
+    });
+    area.addEventListener("focusout", () => {
+        pausado = false;
+    });
+
+    // Em telas sensíveis ao toque, pausa durante o toque e retoma ao soltar.
+    area.addEventListener("touchstart", () => {
+        pausado = true;
+    }, { passive: true });
+    area.addEventListener("touchend", () => {
+        pausado = false;
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pararCarrossel();
+        else iniciarCarrossel();
+    });
+
+    iniciarCarrossel();
+})();
+</script>
 
 </body>
 </html>
